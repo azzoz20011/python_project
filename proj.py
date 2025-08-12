@@ -1,6 +1,6 @@
 import time
-import pandas as pd
-import numpy as np
+import pandas as pd # type: ignore
+import numpy as np # type: ignore
 
 CITY_DATA = { 'chicago': 'chicago.csv',
               'new york city': 'new_york_city.csv',
@@ -17,15 +17,17 @@ def get_filters():
     """
     print('Hello! Let\'s explore some US bikeshare data!')
     # TO DO: get user input for city (chicago, new york city, washington). HINT: Use a while loop to handle invalid inputs
-
+    city = input("inter the city you want to look foor")
+    print('-'*40)
 
     # TO DO: get user input for month (all, january, february, ... , june)
-
+    month = input("inter the month you are intrested in")
+    print('-'*40)
 
     # TO DO: get user input for day of week (all, monday, tuesday, ... sunday)
-
-
+    day = input("which day of the weeek you want to know about")
     print('-'*40)
+
     return city, month, day
 
 
@@ -40,9 +42,21 @@ def load_data(city, month, day):
     Returns:
         df - Pandas DataFrame containing city data filtered by month and day
     """
+    # read the city file 
+    df = pd.read_csv(city)
+    
+    # convert the Start Time column to datetime
+    df['Start Time'] = pd.to_datetime(df['Start Time'])
 
+    # extract month and day of week from Start Time to create new columns
+    df['month'] = df['Start Time'].dt.month
+    df['day_of_week'] = df['Start Time'].dt.weekday_name
 
-    return df
+    # filter the rows woth month then with day
+    df2 = df[df["month"] == month]
+    df2 = df[df["day_of_week"] == day]
+
+    return df2
 
 
 def time_stats(df):
