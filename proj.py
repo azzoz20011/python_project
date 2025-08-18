@@ -229,17 +229,18 @@ def main():
         station_stats(df)
         trip_duration_stats(df)
         user_stats(df)
-        continues=str(input("enter 'yes' if you want to see the first five rows of data."))
+        #ask for the first five rows of the dataframe.
+        continues=str(input("enter 'yes' if you want to see the first five rows of data.\n"))
         if continues.lower()=='yes':
             ranges=0
             print(df[ranges:ranges+5])
-
+            #loop to continue showing the dataframe.
             while True:
-                nexts=str(input("if you want to see more enter 'yes'or 'no'"))       
+                nexts=str(input("if you want to see more enter 'yes'or 'no'\n"))       
                 if nexts.lower()!='yes':
                     break
+                ranges=ranges + 5
                 print(df[ranges:ranges+5])
-                ranges=+5
  
         del df
         restart = input('\nWould you like to restart? Enter yes or no.\n')
