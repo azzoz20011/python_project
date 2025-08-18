@@ -25,7 +25,17 @@ YEAR_MONTHS = {
     'all': 00
 }
 def check_input(inputs, expected_input):
-    if (inputs in expected_input):
+    """
+    this function compare the user inputs and  qand the list or dictunary of expected inputs and return False for the expected input.
+
+    args:
+        (str) inputs - the intered input.
+        (str) expected_input - list or dict of the expected inputs.
+    return
+        boolen F for right input and T for wrong input.
+    """
+    if (inputs.lower() in expected_input):
+        # false to end the loop
         return False
     print('Wrong input, enter sring only from the list')
     return True
@@ -33,6 +43,7 @@ def check_input(inputs, expected_input):
 def get_filters():
     """
     Asks user to specify a city, month, and day to analyze.
+    with while loop to coorect the input.
 
     Returns:
         (str) city - name of the city to analyze
@@ -42,6 +53,8 @@ def get_filters():
     print('Hello! Let\'s explore some US bikeshare data!')
     # TO DO: get user input for city (chicago, new york city, washington). HINT: Use a while loop to handle invalid inputs
     print('-'*40)
+
+    # Q stand for question.
     q1,q2,q3 = True,True,True
     while q1:
         
@@ -108,6 +121,7 @@ def time_stats(df):
     # TO DO: display the most common month
     val = df['month'].value_counts().max()
     val2 = df["month"].max()
+    # this dict help convert int to string so i could produse understandable expression.
     DAYS_WEEK = {
     6: 'saturday',
     0: 'sunday',
@@ -215,7 +229,19 @@ def main():
         station_stats(df)
         trip_duration_stats(df)
         user_stats(df)
+        continues=str(input("enter 'yes' if you want to see the first five rows of data."))
+        if continues.lower()=='yes':
+            ranges=0
+            print(df[ranges:ranges+5])
 
+            while True:
+                nexts=str(input("if you want to see more enter 'yes'or 'no'"))       
+                if nexts.lower()!='yes':
+                    break
+                print(df[ranges:ranges+5])
+                ranges=+5
+ 
+        del df
         restart = input('\nWould you like to restart? Enter yes or no.\n')
         if restart.lower() != 'yes':
             break
