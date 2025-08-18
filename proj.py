@@ -1,7 +1,7 @@
 import time
 import pandas as pd 
 import numpy as np 
-
+#import streamlit as st
 CITY_DATA = { 'chicago': 'chicago.csv',
               'new york city': 'new_york_city.csv',
               'washington': 'washington.csv' }
@@ -12,8 +12,23 @@ WEEK_DAYS = {
     'teusday': 2,
     'wendesday' : 3,
     'thursday' : 4,
-    'friday' : 5
+    'friday' : 5,
+    'all' : 00
 }
+YEAR_MONTHS = {
+    'january':1,
+    'february':2,
+    'mars':3,
+    'abril':4,
+    'may':5,
+    'june':6,
+    'all': 00
+}
+def check_input(inputs, expected_input):
+    if (inputs in expected_input):
+        return False
+    print('Wrong input, enter sring only from the list')
+    return True
 
 def get_filters():
     """
@@ -27,27 +42,23 @@ def get_filters():
     print('Hello! Let\'s explore some US bikeshare data!')
     # TO DO: get user input for city (chicago, new york city, washington). HINT: Use a while loop to handle invalid inputs
     print('-'*40)
-    while True:
-        try:
-            city = str(input("inter the name of the city you want to look for in this list [chicago , new_york_city , washington] "))
-            break
-        except:
-            print(e+"enter only strings")
+    q1,q2,q3 = True,True,True
+    while q1:
+        
+        city = str(input("inter the name of the city you want to look for in this list [chicago , new york city , washington] "))
+        q1=check_input(city,CITY_DATA)
     print('-'*40)
 
     # TO DO: get user input for month (all, january, february, ... , june)
-    month = int(input("inter the month you are intrested in in number "))
+    while q2:
+        month = str(input("inter the month you are intrested as in the list (all, january, february, mars, abril, may, june) "))
+        q2=check_input(month,YEAR_MONTHS)
     print('-'*40)
 
     # TO DO: get user input for day of week (all, monday, tuesday, ... sunday)
-    day = int(input("""enter the number of the day such as the following dict:
-    sunday      0
-    monday      1
-    teusday     2
-    wendesday   3
-    thursday    4
-    friday      5
-    saturday    6 \n                 """))
+    while q3:
+        day = str(input("""enter the number of the day such as the following (all,saturday,sunday,monday,teusday,wendesday,thursday,friday)\n"""))
+        q3=check_input(day,WEEK_DAYS)
     print('-'*40)
 
     return city, month, day
@@ -69,24 +80,23 @@ def load_data(city, month, day):
               'new york city': 'new_york_city.csv',
               'washington': 'washington.csv' }
     
-    print(city)
-    print(CITY_DATA[city])
     # read the city file 
     df = pd.read_csv(CITY_DATA[city])
     
     # convert the Start Time column to datetime
     df['Start Time'] = pd.to_datetime(df['Start Time'])
-
     # extract month and day of week from Start Time to create new columns
     df['month'] = df['Start Time'].dt.month
     df['day_of_week'] = df['Start Time'].dt.weekday
     df['hour'] = df['Start Time'].dt.hour
 
     # filter the rows woth month then with day
-    df2 = df[df["month"] == month]
-    df2 = df[df["day_of_week"] == day]
-
-    return df2
+    if (month != "all"):
+        df = df[df["month"] == YEAR_MONTHS[month]]
+    if (day!= "all"):
+        df = df[df["day_of_week"] == WEEK_DAYS[day]]
+        return df
+    return df
 
 
 def time_stats(df):
@@ -98,13 +108,22 @@ def time_stats(df):
     # TO DO: display the most common month
     val = df['month'].value_counts().max()
     val2 = df["month"].max()
-
-    print(f"the most common month is {val2} with {val} time repeated" )
+    DAYS_WEEK = {
+    6: 'saturday',
+    0: 'sunday',
+    1: 'monday',
+    2: 'teusday',
+    3: 'wendesday',
+    4: 'thursday',
+    5: 'friday'
+    }
+    MONTHS_YEAR = {1: 'january', 2: 'february', 3: 'march', 4: 'april', 5: 'may', 6: 'june'}
+    print(f"the most common month is {MONTHS_YEAR[val2]   } with {val} time repeated" )
 
     # TO DO: display the most common day of week
     day = df['day_of_week'].value_counts().max()
     day2 = df["day_of_week"].max()
-    print(f"the most common day is {day2} with {day} time repeated" )
+    print(f"the most common day is {DAYS_WEEK[day2]} with {day} time repeated" )
 
 
     # TO DO: display the most common start hour
@@ -133,8 +152,8 @@ def station_stats(df):
     print(f"the most common station is {end_station}" )
 
     # TO DO: display most frequent combination of start station and end station trip
-    df["station_combinations"] = df["Start Station"]+df["End Station"] 
-    mfsc =  df["station_combinations"].value_counts().max()
+    df["station_combinations"] = df["Start Station"]+", with "+df["End Station"] 
+    mfsc =  df["station_combinations"].max()
     print(f"the most common stations combinations is {mfsc}" )
 
 
@@ -149,9 +168,13 @@ def trip_duration_stats(df):
     start_time = time.time()
 
     # TO DO: display total travel time
+    travel_count = float(df["Trip Duration"].count())
+    print(f"the total travel time is: {travel_count} \n" )
 
 
     # TO DO: display mean travel time
+    travel_mean = float(df["Trip Duration"].mean())
+    print(f"the mean travel time is: {travel_mean} \n" )
 
 
     print("\nThis took %s seconds." % (time.time() - start_time))
@@ -165,12 +188,18 @@ def user_stats(df):
     start_time = time.time()
 
     # TO DO: Display counts of user types
-
+    count_user_types = df["User Type"].value_counts()
+    print(f"the counts of user types is: {count_user_types} \nn" )
 
     # TO DO: Display counts of gender
-
+    count_genders = df["Gender"].value_counts()
+    print(f"the counts of gender is: {count_genders} \n" )
 
     # TO DO: Display earliest, most recent, and most common year of birth
+    early_birth = float(df["Birth Year"].min())
+    recent_birth = float(df["Birth Year"].max())
+    common_birth = df["Birth Year"].value_counts().max()
+    print(f"the ealiest year of birth is: {early_birth} ,most recent is: {recent_birth} and most common year of birth is{common_birth}\n" )
 
 
     print("\nThis took %s seconds." % (time.time() - start_time))
