@@ -1,6 +1,8 @@
 import time
 import pandas as pd 
 import numpy as np 
+from datetime import datetime
+
 #import streamlit as st
 CITY_DATA = { 'chicago': 'chicago.csv',
               'new york city': 'new_york_city.csv',
@@ -58,19 +60,19 @@ def get_filters():
     q1,q2,q3 = True,True,True
     while q1:
         
-        city = str(input("inter the name of the city you want to look for in this list [chicago , new york city , washington] "))
+        city = str(input("inter the name of the city you want to look for in this list [chicago , new york city , washington] ")).lower()
         q1=check_input(city,CITY_DATA)
     print('-'*40)
 
     # TO DO: get user input for month (all, january, february, ... , june)
     while q2:
-        month = str(input("inter the month you are intrested as in the list (all, january, february, mars, abril, may, june) "))
+        month = str(input("inter the month you are intrested as in the list (all, january, february, mars, abril, may, june) ")).lower()
         q2=check_input(month,YEAR_MONTHS)
     print('-'*40)
 
     # TO DO: get user input for day of week (all, monday, tuesday, ... sunday)
     while q3:
-        day = str(input("""enter the number of the day such as the following (all,saturday,sunday,monday,teusday,wendesday,thursday,friday)\n"""))
+        day = str(input("""enter the number of the day such as the following (all,saturday,sunday,monday,teusday,wendesday,thursday,friday)\n""")).lower()
         q3=check_input(day,WEEK_DAYS)
     print('-'*40)
 
@@ -132,18 +134,18 @@ def time_stats(df):
     5: 'friday'
     }
     MONTHS_YEAR = {1: 'january', 2: 'february', 3: 'march', 4: 'april', 5: 'may', 6: 'june'}
-    print(f"the most common month is {MONTHS_YEAR[val2]   } with {val} time repeated" )
+    print(f"the most common month is:  {MONTHS_YEAR[val2]   } with {val} time repeated" )
 
     # TO DO: display the most common day of week
     day = df['day_of_week'].value_counts().max()
     day2 = df["day_of_week"].max()
-    print(f"the most common day is {DAYS_WEEK[day2]} with {day} time repeated" )
+    print(f"the most common day is:  {DAYS_WEEK[day2]} with {day} time repeated" )
 
 
     # TO DO: display the most common start hour
     hour = df['hour'].value_counts().max()
     hour2 = df["hour"].max()
-    print(f"the most common hour is {hour2} with {hour} time repeated" )
+    print(f"the most common hour is:  {hour2} with {hour} time repeated" )
 
 
     print("\nThis took %s seconds." % (time.time() - start_time))
@@ -158,17 +160,17 @@ def station_stats(df):
 
     # TO DO: display most commonly used start station
     station = df["Start Station"].max()
-    print(f"the most common station is {station}" )
+    print(f"the most common station:  {station}" )
 
 
     # TO DO: display most commonly used end station
     end_station = df["End Station"].max()
-    print(f"the most common station is {end_station}" )
+    print(f"the most common station:  {end_station}" )
 
     # TO DO: display most frequent combination of start station and end station trip
     df["station_combinations"] = df["Start Station"]+", with "+df["End Station"] 
     mfsc =  df["station_combinations"].max()
-    print(f"the most common stations combinations is {mfsc}" )
+    print(f"Most common trip from start to end (i.e., most frequent combination of start station and end station):  {mfsc}" )
 
 
     print("\nThis took %s seconds." % (time.time() - start_time))
@@ -182,14 +184,20 @@ def trip_duration_stats(df):
     start_time = time.time()
 
     # TO DO: display total travel time
-    travel_count = float(df["Trip Duration"].count())
-    print(f"the total travel time is: {travel_count} \n" )
+    travel_count = float(df["Trip Duration"].sum())
+    days, remainder1 = divmod(travel_count, 3600*24)
+    hours, remainder2 = divmod(remainder1, 3600)
+    minutes, seconds = divmod(remainder2, 60)
+    print(f"the total travel time is: {int(days)} day, {int(hours)} hours, {int(minutes)} minutes, {int(seconds)} seconds")
+    #print(f"the total travel time is: {date} \n" )
 
 
     # TO DO: display mean travel time
     travel_mean = float(df["Trip Duration"].mean())
-    print(f"the mean travel time is: {travel_mean} \n" )
-
+    days, remainder1 = divmod(travel_mean, 3600*24)
+    hours, remainder2 = divmod(remainder1, 3600)
+    minutes, seconds = divmod(remainder2, 60)
+    print(f"the avrage travel time is:  {int(hours)} hours, {int(minutes)} minutes, {int(seconds)} seconds")   
 
     print("\nThis took %s seconds." % (time.time() - start_time))
     print('-'*40)
@@ -206,15 +214,19 @@ def user_stats(df):
     print(f"the counts of user types is: {count_user_types} \nn" )
 
     # TO DO: Display counts of gender
-    count_genders = df["Gender"].value_counts()
-    print(f"the counts of gender is: {count_genders} \n" )
-
+    if 'Gender' in df.columns:
+        count_genders = df["Gender"].value_counts()
+        print(f"the counts of gender is: {count_genders} \n" )
+    else:
+        print("there is no data about Gender \n")
     # TO DO: Display earliest, most recent, and most common year of birth
-    early_birth = float(df["Birth Year"].min())
-    recent_birth = float(df["Birth Year"].max())
-    common_birth = df["Birth Year"].value_counts().max()
-    print(f"the ealiest year of birth is: {early_birth} ,most recent is: {recent_birth} and most common year of birth is{common_birth}\n" )
-
+    if 'Birth Year' in df.columns:
+        early_birth = float(df["Birth Year"].min())
+        recent_birth = float(df["Birth Year"].max())
+        common_birth = df["Birth Year"].value_counts().max()
+        print(f"the ealiest year of birth is: {early_birth} ,most recent is: {recent_birth} and most common year of birth is{common_birth}\n" )
+    else:
+        print("there is no data about Birth year \n")
 
     print("\nThis took %s seconds." % (time.time() - start_time))
     print('-'*40)
